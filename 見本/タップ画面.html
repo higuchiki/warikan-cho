@@ -44,8 +44,10 @@
   --c0:#ff5a98;--c1:#3ddb6a;--c2:#8577ff;--c3:#eeec3a}
 /* 組の色（--m）は、札の線と小さな四角だけに使う。5組目からは最初の色に戻る（4色のくり返し） */
 .c0,.c4{--m:var(--c0)}.c1,.c5{--m:var(--c1)}.c2{--m:var(--c2)}.c3{--m:var(--c3)}
+:root{--pad:20px}
+@media(max-width:359px){:root{--pad:16px}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding:124px 0 250px;-webkit-text-size-adjust:100%}
+html{scroll-padding:144px 0 210px;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
   font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
   overflow-x:clip;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -53,8 +55,8 @@ h1,h2,h3,p,ul{margin:0;padding:0}
 h1,h2,h3,b,strong{font-weight:600}
 ul{list-style:none}
 #app{flex:1;display:flex;flex-direction:column}
-.in{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
-main{flex:1;padding-bottom:32px}
+.in{width:100%;max-width:560px;margin:0 auto;padding:0 var(--pad)}
+main{flex:1;padding-bottom:40px}
 .nb{display:inline-block;max-width:100%;word-break:keep-all}
 
 button,input,textarea,select{font:inherit;color:inherit;border-radius:0}
@@ -70,11 +72,11 @@ button.danger{color:var(--red);border-color:var(--red)}
 h2:focus{outline:none}
 a{color:inherit}
 
-.head .in{padding-block:8px 12px}
-.head h1{font-size:20px;line-height:1.3}
-.head p{font-size:14px;color:var(--sub);margin-top:3px}
-.head .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:-8px}
-.head .row button{font-size:15px;white-space:nowrap}
+.head .in{padding-block:24px 16px}
+.head h1{font-size:24px;line-height:1.35}
+.head p{font-size:14px;color:var(--sub);margin-top:8px}
+.head .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:10px 0 0 -8px}
+.head .row button{font-size:14px;white-space:nowrap;color:var(--sub);text-decoration-color:var(--edge);text-decoration-thickness:1px}
 .warn{background:var(--redbg);color:var(--red);padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
 .warn span{flex:1 1 200px}
 .warn button{border-color:var(--red);background:none}
@@ -84,18 +86,21 @@ a{color:inherit}
 
 /* 上に残る帯：選び方の切り替えと残り */
 .tools{position:sticky;top:0;z-index:3;background:var(--bg)}
-.tools .in{display:flex;align-items:center;gap:8px;height:56px}
-.seg{display:flex;flex:0 1 230px}
-.seg button{flex:1;border:0;border-bottom:3px solid var(--line);background:none;color:var(--sub);padding:3px 4px 0;font-size:15px;white-space:nowrap;min-height:48px}
+.tools .in{border-bottom:1px solid var(--line)}
+.tools .in{display:flex;align-items:center;gap:8px;height:56px;width:calc(100% - var(--pad)*2);max-width:calc(560px - var(--pad)*2);padding:0}
+.seg{display:flex;flex:none;gap:24px;align-self:stretch}
+.seg button{border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--sub);padding:2px 0 0;font-size:15px;white-space:nowrap}
 .seg [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
-.tools .next{flex:none;margin-left:auto;white-space:nowrap;font-size:15px;padding-inline:10px}
+.tools .next{flex:none;margin-left:auto;white-space:nowrap;font-size:15px;border:0;background:none;padding:0;display:flex;align-items:center;gap:8px}
+/* 押すと開く・進む所の、小さな下向きの印 */
+.tools .next::after,.payer::after{content:"";flex:none;width:6px;height:6px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .tools p{flex:none;margin-left:auto;white-space:nowrap;font-size:14px;color:var(--sub);text-align:right}
 
-.shop{margin-bottom:20px}
-.shop>header{position:sticky;top:56px;z-index:2;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) fit-content(56%);gap:0 12px;align-items:center;margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--edge)}
-.shop h2{font-size:18px;line-height:1.3}
-.shop header>span{font-size:14px;color:var(--sub);white-space:nowrap}
-.payer{grid-column:2;grid-row:1/3;padding:4px 10px;font-size:14px;text-align:left}
+.shop{margin-bottom:40px}
+.shop>header{position:sticky;top:56px;z-index:2;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) fit-content(56%);gap:4px 16px;align-items:center;margin:0 calc(var(--pad)*-1);padding:20px var(--pad) 12px}
+.shop h2{font-size:20px;line-height:1.3}
+.shop header>span{font-size:13px;color:var(--sub)}
+.payer{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font-size:14px;text-align:left}
 .payer span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .mk{display:inline-block;width:10px;height:10px;flex:none;background:var(--m)}
 .payer .mk{margin-right:5px}
@@ -108,22 +113,25 @@ a{color:inherit}
 .group input{margin-top:0!important}
 
 /* 1品1行。札が多い品は、札だけ次の段へ送る */
-.rw{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin:0 -16px;padding:2px 44px 2px 16px;position:relative;scroll-margin:8px}
-.rw.on{background:var(--pick);box-shadow:inset 0 1px var(--edge),inset 0 -1px var(--edge)}
+.rw{display:flex;flex-wrap:wrap;align-items:center;margin:0 calc(var(--pad)*-1);padding:9px 44px 9px var(--pad);position:relative;scroll-margin:8px}
+.rw::after{content:"";position:absolute;left:var(--pad);right:var(--pad);bottom:0;height:1px;background:var(--line)}
+.rw.on{background:var(--soft)}
+.rw.on .ci:not(.no){background:var(--bg)}
 .rw button{border:0;background:none}
 .rw .nm{flex:1 1 84px;text-align:left;padding:4px 6px 4px 0;min-height:50px;line-height:1.3}
 .yen{white-space:nowrap}
 .rw .nm{min-width:min-content}
-.rw .nm small{display:block;font-size:13px;color:var(--sub)}
+.rw .nm small{display:block;font-size:13px;color:var(--sub);margin-top:4px}
 .rw .nm em{display:block;font-style:normal;font-size:13px;color:var(--red)}
 .sl{display:flex;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
-.sl button{width:52px;height:44px;padding:0;display:grid;place-items:center}
-.sl .fix{width:52px;height:44px;display:grid;place-items:center}
-.rw .de{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;color:var(--sub);display:grid;place-items:center}
-.rw .de::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.sl button,.sl .fix{width:58px;height:48px;padding:0;display:grid;place-items:center}
+.sl.many button{width:51px}.sl.many .ci{width:48px}
 
-.ci{width:48px;height:32px;display:inline-grid;place-items:center;align-content:center;gap:4px;background:var(--soft);font-size:14px;font-weight:600;line-height:1;white-space:nowrap;color:var(--ink);flex:none;overflow:hidden}
-.ci::after{content:"";width:22px;height:5px;background:var(--m)}
+.rw .de{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;color:var(--sub);display:grid;place-items:center}
+.rw .de::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+
+.ci{width:52px;height:36px;display:inline-grid;place-items:center;align-content:center;gap:5px;background:var(--soft);font-size:14px;font-weight:600;line-height:1;white-space:nowrap;color:var(--ink);flex:none;overflow:hidden}
+.ci::after{content:"";width:18px;height:4px;background:var(--m)}
 .ci.sm{font-size:11px}
 .ci.cx::after,.ci.duo::after,.ci.no::after{content:none}
 .ci.duo{font-size:11px;gap:5px}
@@ -132,36 +140,44 @@ a{color:inherit}
 .ci.duo>span::before{content:"";width:7px;height:7px;background:var(--m)}
 .ci.duo>.sm::before{width:5px}
 .ci.duo>.cx::before{content:none}
-.ci.no{background:none;border:1.5px dashed var(--edge)}
+.ci.no{background:none;border:1px solid var(--edge)}
 .ci.aim{border:2px solid var(--ink)}
 /* 人を決めない「組」の指定は、枠線つき */
 .ci.home{border:1.5px solid var(--ink)}
 
-.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));margin-inline:-8px}
-.toks button{display:grid;place-items:center;border:0;background:none;padding:0}
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));margin-inline:-2px}
+.toks button{display:grid;place-items:center;border:0;background:none;padding:0;min-height:48px}
 .toks [aria-pressed=true] .ci{outline:2px solid var(--ink);outline-offset:1px}
-@media(max-width:374px){.bar .toks{margin-inline:-12px}}
-/* 幅320px：6個の品は、右の「>」の下まで使って1段に収める */
-@media(max-width:359px){.ask button{padding-inline:6px!important;font-size:13px!important}.ask [data-k=q]{font-size:14px}.tools .next{padding-inline:7px}
-  .sl.many{margin:0 -36px 0 -6px}.sl.many button{width:50px}.rw:has(.many) .de{bottom:auto;height:50px}}
 
-.bar{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--edge)}
-.bar .in{padding-block:4px 8px;display:grid;gap:4px}
+/* 幅320px：6個の品は、右の「>」の下まで使って1段に収める */
+@media(max-width:359px){.ask button{padding-inline:6px!important;font-size:13px!important}.ask [data-k=q]{font-size:14px}.seg{gap:16px}
+  .sl.many{margin:0 -36px 0 -6px}.sl.many button{width:50px}.rw:has(.many) .de{bottom:auto;height:66px}}
+
+.bar{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line)}
+.bar .in{padding-block:10px 14px;display:grid;gap:6px}
 .ask{display:flex;align-items:center;gap:6px;min-height:46px}
 .ask>div{flex:1}
 .ask [data-k=q]{display:flex;font-size:15px;font-weight:600;white-space:nowrap}
 .cut{overflow:hidden;text-overflow:ellipsis}
 .ask [data-k=q] span:last-child{flex:none}
-.ask button{font-size:14px;padding-inline:9px;white-space:nowrap}
+.ask button{font-size:14px;padding-inline:8px;white-space:nowrap;border:0;background:none;color:var(--sub)}
+.ask button:last-child{margin-right:-8px}
+.ask .undo:disabled{visibility:hidden}
 .ask .state{max-height:2.5em;overflow:hidden}
 .state{font-size:13px;line-height:1.25;color:var(--sub);min-height:16px}
-.owe{display:flex;gap:4px 12px;border-top:1px solid var(--line);padding-top:6px}
+/* 組ごとの額は、全部選び終えてから出す */
+[data-k=tray]~.owe{display:none}
+.owe{display:flex;gap:8px 12px;padding:8px 0 4px}
 .owe li{flex:1 1 0;line-height:1.25;white-space:nowrap}
 .owe span{font-size:13px;display:flex;align-items:center;gap:5px;overflow:hidden}
 .owe i{width:10px;height:10px;flex:none;background:var(--m)}
-.owe b{font-size:16px}
-.owe.many{display:grid;grid-template-columns:repeat(3,1fr)}
-.pay{font-size:17px;font-weight:600;line-height:1.4;padding-top:4px}
+.owe b{font-size:18px;display:block;margin-top:4px}
+.ask .state:empty{min-height:0}
+.owe.many b{font-size:15px;margin:0}
+/* 受け渡しが4つ以上のときは、品の一覧が隠れないよう詰める */
+.pay:has(p:nth-child(4)){font-size:14px;line-height:1.35;padding:6px 0 0}
+.owe.many{gap:4px 12px;padding:0 0 2px;display:grid;grid-template-columns:repeat(3,1fr)}
+.pay{font-size:17px;font-weight:600;line-height:1.6;border-top:1px solid var(--line);padding:12px 0 6px}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts button{padding-inline:9px;font-size:15px}
 .acts .main{flex:1 1 auto}
@@ -171,7 +187,7 @@ a{color:inherit}
 .rest summary,.more-gaps summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
 .rest button{display:block;margin-top:8px;font-size:15px;text-align:left}
 
-dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--edge);padding:18px 16px;background:var(--bg);color:var(--ink)}
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--line);padding:24px var(--pad);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 dialog h2{font-size:19px;margin-bottom:10px}
 dialog h3{font-size:15px;margin:14px 0 2px}
@@ -206,7 +222,7 @@ fieldset{border:0;margin:0;padding:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* 明暗の切り替え */
 #theme,#pop-theme button{box-sizing:border-box;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:none;border:0;color:var(--sub);cursor:pointer}
-#theme{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#theme{border:0;background:none;color:var(--sub)}
 #theme:hover,#theme[aria-expanded=true],#pop-theme button:hover{background:var(--soft)}
 #theme svg,#pop-theme svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #theme svg{display:none}
@@ -218,7 +234,7 @@ fieldset{border:0;margin:0;padding:0}
 #theme:focus-visible,#pop-theme button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 :root:not([data-theme]) #theme{display:none}
 @media print{#theme,#pop-theme{display:none}}
-#theme{position:absolute;top:8px;right:max(16px,calc(50% - 264px))}
+#theme{position:absolute;top:18px;right:max(calc(var(--pad) - 12px),calc(50% - 272px))}
 /* 右上の明暗のボタンのぶんだけ、題と日付をよける。下のボタンの行は、幅を全部使う */
 .head h1::before{content:"";float:right;width:56px;height:46px}
 </style>
@@ -532,7 +548,7 @@ const rowView = (L, P, T, it, showPayer) => {
   if (it.flat) return h('div', { class: 'rw', 'data-k': it.id }, h('div', { class: 'nm' }, chunk(name), h('small', {}, amt(`${yen(it.price)} 全部の組で均等に引く割引`), payer && showPayer && [' ', h('span', { class: 'nb' }, `会計は${payer.name}`)])), h('div', { class: 'sl' }, h('span', { class: 'fix' }, face(T.get(ALL)))));
   return h('div', { class: 'rw' + (at.i === it.id ? ' on' : ''), 'data-k': it.id, 'data-left': !payer || units.some(u => !u.length) },
     h('button', { class: 'nm', 'data-a': 'row', 'data-i': it.id, 'aria-current': mode === 'item' && at.i === it.id && 'true' }, chunk(name),
-      h('small', {}, amt(yen(it.price)), it.qty > 1 && ` × ${it.qty}`, taxed(L, it) && h('span', { class: 'nb' }, amt(`（${taxWord(L, it)} ${yen(sumOf([it]))}）`)), payer && showPayer && [' ', h('span', { class: 'nb' }, `会計は${payer.name}`)]), !payer && h('em', {}, '会計で払った組が未設定')),
+      h('small', {}, amt(yen(it.price)), it.qty > 1 && ` × ${it.qty}`, payer && showPayer && [' ', h('span', { class: 'nb' }, `会計は${payer.name}`)]), !payer && h('em', {}, '会計で払った組が未設定')),
     h('div', { class: 'sl' + (it.qty > 5 ? ' many' : '') }, units.map((u, i) => h('button', { 'data-a': 'slot', 'data-i': it.id, 'data-u': i + 1,
       'aria-label': `${name} ${i + 1}個目 ${u.length ? eatSay(L, u) + (mode === 'item' || isMine(L, P, u) ? '。押すと外す' : '') : '未選択'}` }, faceOf(L, T, u, i === aim)))),
     h('button', { class: 'de', 'data-a': 'sheet', 'data-i': it.id, 'aria-label': `${name}の内訳・分ける` }));
@@ -549,7 +565,6 @@ const payerButton = (L, shop, items) => {
 const bookView = ({ L, P }) => {
   const C = compute(L, P), T = tokensOf(L), shops = byShop(L);
   if (!at.on) at = { on: true, i: mode === 'item' ? nextItem(L, P, null)?.id ?? null : null, u: 0, who: null }, bring = mode === 'item';
-  const payers = L.families.map(f => [f.name, sumOf(L.items.filter(x => x.payer === f.id)), L.items.some(x => x.payer === f.id)]).filter(p => p[2]);
   const gaps = Object.entries(L.paid).map(([shop, paid]) => [shop, sumOf(L.items.filter(x => x.shop === shop)) - paid]).filter(g => g[1]);
   const state = h('p', { class: 'state', role: 'status', 'data-k': 'state' }, note && note.map(t => h('span', { class: 'nb' }, t)));
   const undoButton = h('button', { class: 'undo', 'data-a': 'undo', 'data-k': 'undo', disabled: !undo.length }, '元に戻す');
@@ -561,7 +576,6 @@ const bookView = ({ L, P }) => {
     h('header', { class: 'head' }, h('div', { class: 'in' },
       h('h1', {}, chunk(L.title || '（名前なし）')),
       h('p', {}, h('span', { class: 'nb' }, dateText(L.date)), '　', h('span', { class: 'nb sum' }, '合計 ' + yen(C.total))),
-      payers.length > 0 && h('p', {}, '会計で払った組：', (payers.length === 1 ? payers[0][0] : amt(payers.map(p => `${p[0]} ${yen(p[1])}`).join('、')))),
       h('div', { class: 'row' }, h('button', { class: 'plain', 'data-a': 'people' }, '名前を編集'), !C.complete && !gaps.length && h('button', { class: 'plain', 'data-a': 'copy', 'data-k': 'half' }, '途中の結果をコピー')))),
     C.count > 0 && h('div', { class: 'tools' }, h('div', { class: 'in' },
       h('div', { class: 'seg', role: 'group', 'aria-label': '選び方' }, [['item', '品から選ぶ'], ['who', '人から選ぶ']].map(([m, t]) => h('button', { 'data-a': 'mode', 'data-m': m, 'aria-pressed': String(mode === m) }, t))),
@@ -570,7 +584,7 @@ const bookView = ({ L, P }) => {
       !kept && h('p', { class: 'warn', 'data-k': 'kept' }, h('span', {}, 'この画面を閉じると、選んだ内容は消えます。閉じる前に「', C.complete ? '結果をコピー' : '途中の結果をコピー', '」を押して、Claudeに貼ってください。')),
       gaps.map(([shop, gap]) => h('div', { class: 'warn', 'data-k': 'gap:' + shop }, h('span', {}, amt(`${shop}：品目の合計が、支払額より ${yen(Math.abs(gap))} ${gap > 0 ? '多い' : '少ない'}です。この画面は使わず、Claudeに伝えてください。`)))),
       [...shops].map(([shop, items], n) => h('section', { class: 'shop', 'data-k': 's:' + shop },
-        h('header', {}, h('h2', {}, chunk(shop || '店名なし')), payerButton(L, shop, items), h('span', {}, rests[n][1] ? `あと${rests[n][1]}個・` : '', yen(sumOf(items)))),
+        h('header', {}, h('h2', {}, chunk(shop || '店名なし')), payerButton(L, shop, items), h('span', {}, rests[n][1] > 0 && h('span', { class: 'nb' }, `あと${rests[n][1]}個・`), h('span', { class: 'nb' }, taxed(L, items[0]) && taxWord(L, items[0]) + ' ', amt(yen(sumOf(items)))))),
         items.map(it => rowView(L, P, T, it, !payerOf(L, items))))),
       tray && h('details', { class: 'rest', 'data-k': 'rest', open: restOpen }, h('summary', {}, '残りを全員で割る'),
         rests.filter(r => r[1]).map(([shop, n]) => h('button', { 'data-k': 'r:' + shop, 'data-a': 'askRest', 'data-s': shop }, `${shop || '店名なし'}の残り${n}個`))))),
