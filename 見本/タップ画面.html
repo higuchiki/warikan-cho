@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>海の旅行のごはん代｜割り勘帳</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>
+(function(){
+  var KEY='warikan-cho-theme', h=document.documentElement, mq=matchMedia('(prefers-color-scheme: dark)'), choice='system';
+  try{ var v=localStorage.getItem(KEY); if(v==='light'||v==='dark') choice=v; }catch(e){}
+  function apply(){ h.setAttribute('data-theme',choice!=='system'?choice:mq.matches?'dark':'light'); }
+  apply(); mq.addEventListener('change',apply);
+  document.addEventListener('DOMContentLoaded',function(){
+    var btn=document.getElementById('theme'), pop=document.getElementById('pop-theme'), items=[].slice.call(pop.querySelectorAll('button')), keys=false;
+    function mark(){ btn.dataset.choice=choice; items.forEach(function(b){ b.setAttribute('aria-pressed',String(b.value===choice)); }); }
+    function place(){
+      var a=btn.getBoundingClientRect(), vw=h.clientWidth, w=pop.offsetWidth, left=a.left+w<=vw-8?a.left:a.right-w;
+      pop.style.left=Math.max(8,Math.min(left,vw-w-8))+window.scrollX+'px';
+      pop.style.top=a.bottom+window.scrollY+2+'px';
+    }
+    function close(back){ if(pop.hidden) return; pop.hidden=true; btn.setAttribute('aria-expanded','false'); if(back) btn.focus(); }
+    function open(){
+      pop.hidden=false; btn.setAttribute('aria-expanded','true'); place();
+      (keys?pop.querySelector('[aria-pressed=true]'):pop).focus({preventScroll:true});
+    }
+    mark();
+    document.addEventListener('keydown',function(e){ keys=true; if(e.key==='Escape'&&!pop.hidden){ e.preventDefault(); close(true); } },true);
+    document.addEventListener('pointerdown',function(e){ keys=false; if(!pop.contains(e.target)&&!btn.contains(e.target)) close(false); },true);
+    btn.addEventListener('click',function(){ if(pop.hidden) open(); else close(false); });
+    items.forEach(function(b){ b.addEventListener('click',function(){
+      choice=b.value; try{ choice==='system'?localStorage.removeItem(KEY):localStorage.setItem(KEY,choice); }catch(e){}
+      apply(); mark(); close(true);
+    }); });
+    pop.addEventListener('focusout',function(e){ var to=e.relatedTarget; if(to&&!pop.contains(to)&&to!==btn) close(false); });
+    window.addEventListener('resize',function(){ if(!pop.hidden) place(); });
+  });
+})();
+</script>
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#222222;--sub:#5e5e5e;--line:#e6e6e6;--edge:#858585;--soft:#f4f4f4;--on:#ececec;--pick:#e6e6e6;--focus:#0b57d0;--red:#c81e3a;--redbg:#fdecef;--home:currentColor;
+  --p0:#b5d4f4;--p1:#fac775;--p2:#cecbf6;--p3:#b4e0cc;--p4:#f7c1d0;--p5:#dfe08e;--px:#d1d1d1}
+:root[data-theme=dark]{color-scheme:dark;--bg:#18181a;--ink:#f1f1f1;--sub:#b6b6ba;--line:#38383c;--edge:#8f8f95;--soft:#252528;--on:#333338;--pick:#3c3c44;--focus:#8ab4f8;--red:#ff93a1;--redbg:#3b1a20;--home:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:108px 0 250px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font:400 16px/1.4 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  overflow-x:clip;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2,h3,b,strong{font-weight:600}
+ul{list-style:none}
+#app{flex:1;display:flex;flex-direction:column}
+.in{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
+main{flex:1;padding-bottom:32px}
+.nb{display:inline-block;max-width:100%;word-break:keep-all}
+
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);line-height:1.25;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.6}
+button:disabled{cursor:default}
+.undo:disabled{color:var(--sub);border-color:var(--line)}
+button.main{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+button.plain{border-color:transparent;background:none;padding-inline:8px;text-decoration:underline;text-underline-offset:4px}
+button.danger{color:var(--red);border-color:var(--red)}
+/* フォーカスは青い点線の枠。選択の印（丸を囲む黒い輪）と見間違えないようにする */
+:focus-visible{outline:2px dashed var(--focus);outline-offset:1px}
+h2:focus{outline:none}
+a{color:inherit}
+
+.head .in{padding-block:8px 12px}
+.head h1{font-size:20px;line-height:1.3}
+.head p{font-size:14px;color:var(--sub);margin-top:3px}
+.head .row{display:flex;align-items:center;gap:4px;margin-left:-8px}
+.head .row button{font-size:15px}
+.warn{background:var(--redbg);color:var(--red);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
+.warn span{flex:1 1 200px}
+.warn button{border-color:var(--red);background:none}
+.msg{padding:40px 0}
+.msg h2{font-size:19px;margin-bottom:8px}
+
+
+/* 上に残る帯：選び方の切り替えと残り */
+.tools{position:sticky;top:0;z-index:3;background:var(--bg)}
+.tools .in{display:flex;align-items:center;gap:8px;height:56px}
+.seg{display:flex;flex:0 1 230px;background:var(--on);border-radius:12px;padding:0 3px}
+.seg button{flex:1;border:0;background:none;padding:0 4px;font-size:15px;white-space:nowrap;position:relative;z-index:0;min-height:48px}
+.seg button::before{content:"";position:absolute;inset:4px 0;border-radius:9px;z-index:-1}
+.seg [aria-pressed=true]{font-weight:600}
+.seg [aria-pressed=true]::before{background:var(--bg);box-shadow:0 0 0 1px var(--edge)}
+.tools .next{flex:none;margin-left:auto;white-space:nowrap;font-size:15px;padding-inline:10px}
+.tools p{margin-left:auto;font-size:14px;color:var(--sub);text-align:right}
+
+.shop{margin-bottom:20px}
+.shop>header{position:sticky;top:56px;z-index:2;background:var(--bg);display:flex;align-items:baseline;gap:12px;margin:0 -16px;padding:10px 16px 8px;border-bottom:1px solid var(--edge)}
+.shop h2{font-size:18px;line-height:1.3;flex:1}
+.shop header>span{font-size:14px;color:var(--sub);white-space:nowrap}
+
+/* 1品1行。札が多い品は、札だけ次の段へ送る */
+.rw{display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);margin:0 -16px;padding:2px 44px 2px 16px;position:relative;scroll-margin:8px}
+.rw.on{background:var(--pick);box-shadow:inset 0 1px var(--edge),inset 0 -1px var(--edge)}
+.rw button{border:0;background:none;border-radius:0}
+.rw .nm{flex:1 1 84px;text-align:left;padding:4px 6px 4px 0;min-height:50px;line-height:1.3}
+.yen{white-space:nowrap}
+.rw .nm{min-width:min-content}
+.rw .nm small{display:block;font-size:13px;color:var(--sub)}
+.rw .nm em{display:block;font-style:normal;font-size:13px;color:var(--red)}
+.sl{display:flex;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.sl button{width:52px;height:44px;padding:0;display:grid;place-items:center}
+.rw .de{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;color:var(--sub);display:grid;place-items:center}
+.rw .de::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+
+.ci{width:48px;height:32px;border-radius:8px;display:inline-grid;place-items:center;align-content:center;font-size:14px;font-weight:600;line-height:1;white-space:nowrap;color:#222;flex:none;overflow:hidden}
+.ci.sm{font-size:11px}
+.ci.duo{font-size:11px;place-items:stretch;align-content:stretch;grid-template-rows:1fr 1fr}
+.ci.duo>span{display:grid;place-items:center}
+.ci.no{border:1.5px dashed var(--edge)}
+.ci.aim{border:2px solid var(--ink)}
+/* 人を決めない「組」の指定は、枠線つき */
+.ci.home{border:1.5px solid var(--home)}
+.c0{background:var(--p0);color:#042c53}.c1{background:var(--p1);color:#412402}.c2{background:var(--p2);color:#26215c}.c3{background:var(--p3);color:#07351f}.c4{background:var(--p4);color:#5a1230}.c5{background:var(--p5);color:#33360a}.cx{background:var(--px);color:#2c2c2c}
+
+.toks{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));margin-inline:-8px}
+.toks button{display:grid;place-items:center;border:0;background:none;padding:0;border-radius:8px}
+.toks [aria-pressed=true] .ci{box-shadow:0 0 0 1px var(--soft),0 0 0 3px var(--ink)}
+@media(max-width:374px){.bar .toks{margin-inline:-12px}}
+/* 幅320px：6個の品は、右の「>」の下まで使って1段に収める */
+@media(max-width:359px){.ask button{padding-inline:6px!important;font-size:13px!important}.ask [data-k=q]{font-size:14px}.tools .next{padding-inline:7px}
+  .sl.many{margin:0 -36px 0 -6px}.sl.many button{width:50px}.rw:has(.many) .de{bottom:auto;height:50px}}
+
+.bar{position:sticky;bottom:0;z-index:4;background:var(--soft);border-top:1px solid var(--edge)}
+.bar .in{padding-block:4px 8px;display:grid;gap:4px}
+.ask{display:flex;align-items:center;gap:6px;min-height:46px}
+.ask>div{flex:1}
+.ask [data-k=q]{display:flex;font-size:15px;font-weight:600;white-space:nowrap}
+.cut{overflow:hidden;text-overflow:ellipsis}
+.ask [data-k=q] span:last-child{flex:none}
+.ask button{font-size:14px;padding-inline:9px;white-space:nowrap}
+.ask .state{max-height:2.5em;overflow:hidden}
+.state{font-size:13px;line-height:1.25;color:var(--sub);min-height:16px}
+.owe{display:flex;gap:4px 12px;border-top:1px solid var(--line);padding-top:6px}
+.owe li{flex:1 1 0;line-height:1.25;white-space:nowrap}
+.owe span{font-size:13px;display:flex;align-items:center;gap:5px;overflow:hidden}
+.owe i{width:10px;height:10px;border-radius:3px;flex:none}
+.owe b{font-size:16px}
+.owe.many{display:grid;grid-template-columns:repeat(3,1fr)}
+.pay{font-size:17px;font-weight:600;line-height:1.4;padding-top:4px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{padding-inline:9px;font-size:15px}
+.acts .main{flex:1 1 auto}
+.bar .warn{margin:4px 0 0;padding:4px 6px 4px 12px}
+.bar .warn span{flex-basis:130px}
+.rest{border-top:1px solid var(--line);padding-top:8px}
+.rest summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+.rest button{display:block;margin-top:8px;font-size:15px;text-align:left}
+
+dialog{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--edge);border-radius:14px;padding:18px 16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog h2{font-size:19px;margin-bottom:10px}
+dialog h3{font-size:15px;margin:14px 0 2px}
+dialog .note,.note{font-size:14px;color:var(--sub)}
+.un{display:grid;grid-template-columns:46px 48px 1fr;gap:8px;align-items:center;width:100%;text-align:left;border-width:0 0 1px;border-color:var(--line);border-radius:0;padding:5px 6px;font-size:14px;min-height:48px}
+.un[aria-pressed=true]{background:var(--on)}
+.un small{display:block;font-size:13px;color:var(--sub)}
+.sheet .note+[role=group]{margin-top:8px}
+.sheet .toks{margin:4px -2px 0}
+.sheet .toks [aria-pressed=true] .ci{box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--ink)}
+.res>.nb{margin-left:.6em}
+.res{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0 14px;font-size:15px;min-height:44px}
+form{display:grid;gap:14px}
+label,legend{font-size:14px;font-weight:600}
+input:not([type=radio],[type=checkbox]),textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;font-size:16px;font-weight:400;border:1px solid var(--edge);border-radius:10px;background:var(--bg);-webkit-appearance:none;appearance:none}
+textarea{min-height:45vh;line-height:1.5}
+select{width:100%;overflow:hidden;text-overflow:ellipsis;min-height:46px;padding:6px 22px 6px 8px;-webkit-appearance:none;appearance:none;font-size:16px;border:1px solid var(--edge);border-radius:10px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23858585' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 8px center}
+.person{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;align-items:center;margin-top:6px}
+.person input{margin-top:0!important}
+.person button{padding-inline:8px;font-size:15px}
+.more{margin-top:8px}
+fieldset{border:0;margin:0;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.radios{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:1px solid var(--edge);border-radius:10px;font-size:16px;font-weight:400;cursor:pointer}
+.opt input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.opt:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.err{color:var(--red);font-size:15px}
+.err:empty{display:none}
+.foot{display:flex;flex-wrap:wrap;gap:8px}
+.foot .main{flex:1 1 130px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ここから #theme の決まり。色は手本と同じ値で、ページの色とは分けてある */
+#theme,#pop-theme{--t-card:#FFFFFF;--t-line:#D8DCE2;--t-text:#0F1113;--t-sub:#555E68;--t-blue:#0A62B5;--t-hover:#EEF1F4;--t-edge:#3F4751;--t-pill:#E1EEFB;--t-shadow:0 10px 30px rgba(15,17,19,.16)}
+:root[data-theme=dark] #theme,:root[data-theme=dark] #pop-theme{--t-card:#171A1E;--t-line:#2C3137;--t-text:#EEF0F2;--t-sub:#9AA1A9;--t-blue:#5AB0FF;--t-hover:#1D2126;--t-edge:#8A929B;--t-pill:#152F49;--t-shadow:0 10px 30px rgba(0,0,0,.55)}
+#theme,#pop-theme button{box-sizing:border-box;flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;background:none;border:0;border-radius:8px;color:var(--t-sub);cursor:pointer}
+#theme{border:1px solid var(--t-edge);background:var(--t-card);color:var(--t-text)}
+#theme:hover,#theme[aria-expanded=true],#pop-theme button:hover{background:var(--t-hover)}
+#theme svg,#pop-theme svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#theme svg{display:none}
+#theme[data-choice=system] .i-system,#theme[data-choice=light] .i-light,#theme[data-choice=dark] .i-dark{display:block}
+#pop-theme{box-sizing:border-box;position:absolute;z-index:10;display:flex;gap:4px;padding:6px;background:var(--t-card);border:1px solid var(--t-line);border-radius:10px;color:var(--t-text);box-shadow:var(--t-shadow)}
+#pop-theme[hidden]{display:none}
+#pop-theme:focus{outline:0}
+#pop-theme button[aria-pressed=true]{background:var(--t-pill);color:var(--t-blue)}
+#theme:focus-visible,#pop-theme button:focus-visible{outline:2px solid var(--t-blue);outline-offset:2px}
+:root:not([data-theme]) #theme{display:none}
+@media print{#theme,#pop-theme{display:none}}
+#theme{position:absolute;top:8px;right:max(16px,calc(50% - 264px))}
+.head .in{padding-right:72px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:40px 16px">この画面を使うには、ブラウザの JavaScript をオンにしてください。</p></noscript>
+<button type="button" id="theme" data-choice="system" aria-label="表示の色" title="表示の色" aria-haspopup="true" aria-expanded="false"><svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg><svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg><svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg></button><div id="pop-theme" role="dialog" tabindex="-1" aria-label="表示の色" hidden><button type="button" aria-label="端末の設定に合わせる" title="端末の設定に合わせる" value="system"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></button><button type="button" aria-label="ライト" title="ライト" value="light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button><button type="button" aria-label="ダーク" title="ダーク" value="dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg></button></div>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<script type="application/json" id="book">{"id":"a81b8f40","title":"海の旅行のごはん代","date":"2026-08-10","families":[{"id":"g1","name":"青空家"},{"id":"g2","name":"月見家"},{"id":"g3","name":"星野家"}],"people":[{"id":"p01","name":"はる","fam":"g1"},{"id":"p02","name":"そら","fam":"g1"},{"id":"p03","name":"ひなた","fam":"g1"},{"id":"p04","name":"あずき","fam":"g2"},{"id":"p05","name":"きなこ","fam":"g2"},{"id":"p06","name":"ルナ","fam":"g3"},{"id":"p07","name":"コメット","fam":"g3"},{"id":"p08","name":"ステラ","fam":"g3"},{"id":"p09","name":"おばあちゃん","fam":"*"}],"items":[{"id":"i01","shop":"みさき食堂","name":"焼き魚定食","price":1200,"qty":3,"payer":"g1","rate":""},{"id":"i02","shop":"みさき食堂","name":"海老カレー","price":1100,"qty":2,"payer":"g1","rate":""},{"id":"i03","shop":"みさき食堂","name":"お子さまうどん","price":550,"qty":2,"payer":"g1","rate":""},{"id":"i04","shop":"みさき食堂","name":"いか焼き","price":900,"qty":1,"payer":"g1","rate":""},{"id":"i05","shop":"みさき食堂","name":"オレンジジュース","price":250,"qty":2,"payer":"g1","rate":""},{"id":"i06","shop":"ピザ工房まるまる","name":"マルゲリータ","price":1800,"qty":1,"payer":"g2","rate":""},{"id":"i07","shop":"ピザ工房まるまる","name":"きのこのピザ","price":2000,"qty":1,"payer":"g2","rate":""},{"id":"i08","shop":"ピザ工房まるまる","name":"シーザーサラダ","price":980,"qty":1,"payer":"g2","rate":""},{"id":"i09","shop":"ピザ工房まるまる","name":"ジェラート","price":420,"qty":6,"payer":"g2","rate":""}],"extras":{"みさき食堂":[{"name":"消費税","amount":830,"rate":""}],"ピザ工房まるまる":[{"name":"クーポン割引","amount":-600,"rate":""}]},"paid":{"みさき食堂":9130,"ピザ工房まるまる":6700},"picks":{}}</script>
+<script>
+{
+'use strict';
+
+/* ---- 小道具 ---- */
+const $ = s => document.querySelector(s);
+const yen = n => Number(n).toLocaleString('ja-JP') + '円';
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const dateText = s => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  return m ? `${+m[1]}年${+m[2]}月${+m[3]}日（${'日月火水木金土'[new Date(+m[1], m[2] - 1, +m[3]).getDay()]}）` : String(s ?? '');
+};
+// キーの順番に左右されない比較
+const flat = v => Array.isArray(v) ? '[' + v.map(flat) + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => k + ':' + flat(v[k])) + '}' : JSON.stringify(v) ?? 'null';
+const same = (a, b) => flat(a) === flat(b);
+
+// 要素を作る。文字は必ずテキストとして入る（HTMLとしては解釈しない）
+const h = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  e.append(...kids.flat(Infinity).filter(k => k != null && k !== false).map(k => k instanceof Node ? k : String(k)));
+  return e;
+};
+// 「（半分ずつ）」や名前の途中で割れないよう、まとまりごとに包む
+const chunk = t => String(t).split(/(?=（)|(?<=[）・、])/).map(x => h('span', { class: 'nb' }, amt(x)));
+// 今ある要素を残したまま、違うところだけ直す（押している最中のボタンやフォーカスを壊さない）
+const morph = (old, now) => {
+  for (const a of [...old.attributes]) if (!now.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of now.attributes) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  const keyed = new Map([...old.children].filter(c => c.dataset.k).map(c => [c.dataset.k, c]));
+  let at = old.firstChild;
+  for (const n of [...now.childNodes]) {
+    const key = n.nodeType === 1 && n.dataset.k;
+    let hit = key ? keyed.get(key) : at;
+    if (hit && (hit.nodeName !== n.nodeName || (!key && hit.nodeType === 1 && hit.dataset.k))) hit = null;
+    if (!hit) { old.insertBefore(n, at); continue; }
+    if (hit === at) at = at.nextSibling; else old.insertBefore(hit, at);
+    if (n.nodeType === 1) morph(hit, n); else if (hit.data !== n.data) hit.data = n.data;
+  }
+  while (at) { const next = at.nextSibling; at.remove(); at = next; }
+};
+
+/* ---- 保存 ----
+   S＝いまの中身 {people, picks}。変えるたびに丸ごと差し替え、この端末のブラウザに残す。通信はしない。
+   品目・金額・会計した組・税は、ここでは変えない（直すときは帳から作り直す）。
+   残す場所は帳のidごと。帳の中身が少しでも変われば別の場所になる。続きの画面は、渡された結果ごとに分ける */
+const crc32 = t => {
+  let c = -1;
+  for (const b of new TextEncoder().encode(t)) { c ^= b; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); }
+  return ((c ^ -1) >>> 0).toString(16).padStart(8, '0');
+};
+const BOOK = JSON.parse($('#book').textContent), ROOT = 'warikan-cho:' + BOOK.id, KEY = ROOT + (BOOK.resume ? ':' + crc32(flat(BOOK.resume)) : '');
+const usable = o => o && Array.isArray(o.people) && o.picks && typeof o.picks === 'object';
+const filled = o => Object.fromEntries(Object.entries(o.picks).filter(([, v]) => v.length));
+let S = BOOK.resume || { people: BOOK.people, picks: BOOK.picks }, kept = true, undo = [], rival = null; // rival：同じ帳の、別の画面で選んだ分
+try {
+  const read = k => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return usable(o) ? o : null; } catch (e) { return null; } }, mine = read(KEY);
+  if (mine) S = { people: mine.people, picks: mine.picks };
+  else if (BOOK.resume) {
+    rival = Object.keys(localStorage).filter(k => k === ROOT || k.startsWith(ROOT + ':')).map(read).filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0))[0] || null;
+    const alike = o => same([rival.people, filled(rival)], [o.people, filled(o)]);
+    if (rival && (alike(S) || alike(BOOK))) rival = null; // 同じ内容か、開いただけで何も選んでいない
+  }
+} catch (e) { /* 読めなければ、渡された中身のまま */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, t: Date.now() })); kept = true; } catch (e) { kept = false; } };
+if (!rival) save();
+
+/* ---- 計算 ----
+   1円を60等分した整数で持てば、1〜6組のどの等分も誤差なく表せる */
+const PARTS = 60, MAX = 6;
+// 伝票全体にかかる税や割引を、1個ずつの値段の割合で割り振る。端数は、余りの大きい品から1円ずつ（同じなら先の品）
+const spread = (prices, amount) => {
+  const base = prices.reduce((a, b) => a + b, 0);
+  if (base <= 0) return prices.map(() => 0);
+  const over = prices.map(p => ((p * amount) % base + base) % base), out = prices.map((p, i) => (p * amount - over[i]) / base);
+  const rest = amount - out.reduce((a, b) => a + b, 0);
+  for (const i of prices.map((_, i) => i).sort((a, b) => over[b] - over[a] || a - b).slice(0, rest)) out[i]++;
+  return out;
+};
+const clean = raw => {
+  const families = (Array.isArray(raw.families) ? raw.families : []).slice(0, MAX).map(f => ({ id: String(f.id), name: String(f.name ?? '') }));
+  const items = (Array.isArray(raw.items) ? raw.items : []).map(x => ({
+    id: String(x.id), shop: String(x.shop ?? ''), name: String(x.name ?? ''), price: Math.round(Number(x.price)) || 0,
+    qty: Math.max(1, Math.floor(Number(x.qty)) || 1), payer: String(x.payer ?? ''), rate: String(x.rate ?? '') }));
+  for (const it of items) it.amounts = Array(it.qty).fill(it.price);
+  for (const [shop, rows] of Object.entries(raw.extras || {})) for (const x of rows) {
+    const mine = items.filter(it => it.shop === shop && (!x.rate || it.rate === x.rate)), adds = spread(mine.flatMap(it => Array(it.qty).fill(it.price)), x.amount);
+    for (const it of mine) it.amounts = it.amounts.map(a => a + adds.shift());
+  }
+  const ids = families.map(f => f.id);
+  const people = (Array.isArray(raw.people) ? raw.people : []).map(p => ({ id: String(p.id), name: String(p.name ?? ''), fam: String(p.fam ?? '') }));
+  // 選べる人：組が決まっていて、組のidとぶつからない人だけ
+  const eaters = people.filter(p => (p.fam === '*' || ids.includes(p.fam)) && !ids.includes(p.id));
+  return { title: String(raw.title ?? ''), date: String(raw.date ?? ''), families, items, people, eaters, extras: raw.extras || {}, paid: raw.paid || {} };
+};
+// 選択の値は「食べた人のid」か「組のid（人は未指定）」。知らないidは無視する
+const pickOf = (L, P, item, n) => { const v = P[`${item.id}_${n}`]; return Array.isArray(v) ? [...L.families, ...L.eaters].map(x => x.id).filter(id => v.includes(id)) : []; };
+// 食べた人 → 払う組。重複なしで数え、全部の組で持つ人（*）が1人でもいれば全部の組
+const payersOf = (L, pick) => {
+  const fams = new Set(pick.map(id => L.eaters.find(p => p.id === id)?.fam ?? id));
+  return L.families.map(f => f.id).filter(id => fams.has('*') || fams.has(id));
+};
+const famName = f => f.name;
+// 金額は、数字の途中で折り返さない
+const amt = t => String(t).split(/(-?\d[\d,]*円)/).map((x, i) => i % 2 ? h('span', { class: 'yen' }, x) : x);
+const sumOf = items => items.reduce((s, it) => s + it.amounts.reduce((a, b) => a + b, 0), 0);
+const eatText = (L, pick) => same(pick, L.families.map(f => f.id)) ? '全員' : pick.map(id => L.eaters.find(p => p.id === id)?.name ?? famName(L.families.find(f => f.id === id))).join('、');
+const payText = (L, pick) => {
+  const ids = payersOf(L, pick), names = ids.map(id => L.families.find(f => f.id === id).name).join('・');
+  return ids.length < 2 ? names : ids.length === 2 ? `${names}（半分ずつ）` : ids.length === L.families.length ? `${ids.length}組で等分` : `${names}（${ids.length}等分）`;
+};
+const usedCount = (L, P, id) => L.items.reduce((s, it) => s + Array.from({ length: it.qty }, (_, i) => P[`${it.id}_${i + 1}`]).filter(v => Array.isArray(v) && v.includes(id)).length, 0);
+const unitsOf = (L, P, item) => Array.from({ length: item.qty }, (_, i) => pickOf(L, P, item, i + 1));
+const roundShares = parts => {
+  const out = parts.map(p => Math.floor(p / PARTS));
+  let rest = Math.round(parts.reduce((a, b) => a + b, 0) / PARTS) - out.reduce((a, b) => a + b, 0);
+  const order = parts.map((p, i) => [p - Math.floor(p / PARTS) * PARTS, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let i = 0; rest > 0; i++, rest--) out[order[i][1]]++;
+  return out;
+};
+const settle = net => { // net：正＝受け取る、負＝渡す。いちばん多く受け取る組と、いちばん多く払う組を突き合わせる
+  const n = [...net], out = [];
+  for (;;) {
+    const to = n.indexOf(Math.max(...n)), from = n.indexOf(Math.min(...n));
+    const amount = Math.min(n[to], -n[from]);
+    if (!(amount > 0)) return out;
+    n[to] -= amount; n[from] += amount;
+    out.push({ from, to, amount });
+  }
+};
+const compute = (L, P) => {
+  const ids = L.families.map(f => f.id), part = ids.map(() => 0), paid = ids.map(() => 0);
+  let total = 0, left = 0, count = 0, chosen = 0;
+  for (const it of L.items) {
+    const who = ids.indexOf(it.payer);
+    for (const [n, p] of unitsOf(L, P, it).map(u => payersOf(L, u)).entries()) {
+      const amount = it.amounts[n];
+      total += amount; count++;
+      if (!p.length || who < 0) { left++; continue; }
+      chosen += amount; paid[who] += amount;
+      for (const id of p) part[ids.indexOf(id)] += amount * PARTS / p.length;
+    }
+  }
+  const owe = roundShares(part), complete = count > 0 && left === 0;
+  return { total, left, count, chosen, owe, paid, complete, pay: complete ? settle(paid.map((v, i) => v - owe[i])) : [] };
+};
+// コピーする文。前半は人が読む分、[割り勘帳 …] から [おわり …] までが計算用。途中で切れたら分かるよう、行数と検算の値を付ける
+const resultText = (L, P, C) => {
+  const body = [];
+  for (const p of L.people) if (!same(p, BOOK.people.find(x => x.id === p.id))) body.push('人 ' + JSON.stringify(p));
+  for (const x of BOOK.people) if (!L.people.some(p => p.id === x.id)) body.push('削除 ' + x.id);
+  for (const it of L.items) body.push(`${it.id} ${unitsOf(L, P, it).map(u => u.join('+') || '-').join(' ')}`);
+  if (C.complete) body.push('負担 ' + C.owe.join(' '));
+  const lines = body.map(x => x.trim().normalize('NFC'));
+  return [L.title, dateText(L.date), `合計 ${yen(C.total)}`, ...(C.complete ? payLines(L, C) : [`あと${C.left}個`]), '', 'ここから下は計算用です。消さずに全部貼ってください。',
+    `[割り勘帳 v1 ${BOOK.id}]`, ...lines, `[おわり ${lines.length} ${crc32([BOOK.id, ...lines].join('\n'))}]`].join('\n');
+};
+
+/* ---- 画面の状態 ----
+   mode：'who' 人を選んでから品を押す ／ 'item' 品を選んでから人を押す
+   at：いま選んでいる品 i・何個目 u（0は最初の空き）・人 who。homes：下の札を「組」にしている */
+let mode = 'who', homes = false, at = {}, restOpen = false, wasComplete = null, completeAt = 0;
+try { if (localStorage.getItem('warikan-cho-mode') === 'item') mode = 'item'; } catch (e) { /* 覚えられない環境では初期の形 */ }
+let note = null, bring = false /* 描き終えたら、選択中の品を見える所へ出す */, noteTimer = 0, form = null;
+const say = (...parts) => { note = parts; /* 区切りごとに折り返す */ clearTimeout(noteTimer); noteTimer = setTimeout(() => { note = null; render(); }, 6000); render(); };
+const open_ = () => ({ L: clean({ ...BOOK, ...S }), P: S.picks });
+// 変更する前の中身を控えてから変更する
+const act = patch => { undo.push(S); if (undo.length > 100) undo.shift(); S = { ...S, ...patch }; save(); render(); };
+const setPicks = patch => act({ picks: { ...S.picks, ...patch } });
+const idsOf = (L, f) => f === '*' ? L.families.map(x => x.id) : [f];
+// 何個目か（1から）の選択を入れ替える
+const setUnits = (b, it, units, ids) => setPicks(Object.fromEntries(units.map(n => [`${it.id}_${n}`, ids])));
+// 人から選ぶとき：選んでいる人を、その品の空きに入れる
+const place = (b, it, free) => {
+  if (compute(b.L, b.P).complete) say('直すときは、', '右の「>」で開きます'); // 下に人が出ていない
+  else if (at.who !== '*' && !pickable(b.L).includes(at.who)) say('先に、下で', '食べた人を選ぶ');
+  else if (!free) say('空きがありません。', '右の「>」で直せます');
+  else { at = { ...at, i: null }; setUnits(b, it, [free], idsOf(b.L, at.who)); }
+};
+// 人から選ぶとき：いま選んでいる人だけの札か。押して外せるのはこれだけ
+const isMine = (L, P, pick) => !!at.who && !compute(L, P).complete && same(pick, idsOf(L, at.who));
+const pickable = L => [...L.families, ...L.eaters].map(x => x.id);
+// 品の行を、上の見出しと下の欄に隠れない所へ出す
+const gapOf = row => ({ top: ($('.tools')?.getBoundingClientRect().bottom ?? 0) + row.closest('.shop').querySelector('header').offsetHeight, bottom: $('.bar').getBoundingClientRect().top });
+const inSight = id => { const row = rowOf(id); if (!row) return true; const r = row.getBoundingClientRect(), g = gapOf(row); return r.top >= g.top - 1 && r.bottom <= g.bottom + 1; };
+const reveal = id => {
+  if (inSight(id)) return;
+  const row = rowOf(id), r = row.getBoundingClientRect(), g = gapOf(row);
+  g.top = Math.min(g.top, 56 + row.closest('.shop').querySelector('header').offsetHeight); // 送ると上の帯は画面の上端に付く
+  scrollBy({ top: r.top - g.top - Math.max(0, (g.bottom - g.top - r.height) / 2), behavior: 'instant' });
+};
+const rowOf = id => document.querySelector(`.rw[data-k="${CSS.escape(id)}"]`);
+
+/* ---- 描画 ---- */
+const message = (title, text, ...more) => h('div', { class: 'msg' }, h('h2', {}, title), h('p', {}, text), more);
+const payLines = (L, C) => C.pay.length ? C.pay.map(t => `${L.families[t.from].name} → ${L.families[t.to].name} ${yen(t.amount)}`) : ['お金のやりとりはありません'];
+
+/* ---- 札（名前の入った角丸） ----
+   同じ大きさにそろえる。全角3文字まではそのまま、4文字は小さく、それより長い名前は略す */
+const wide = t => [...t].reduce((s, c) => s + (/[ -~｡-ﾟ]/.test(c) ? .65 : 1), 0);
+const short = (name, others) => {
+  const c = [...name];
+  if (wide(name) <= 4.2) return name || '？';
+  const cut = t => { const a = [...t]; while (wide(a.join('')) > 3.1) a.pop(); return a.join(''); }, head = cut(name);
+  const rivals = others.filter(o => o !== name && wide(o) > 4.2 && cut(o) === head).map(o => [...o]);
+  const at = rivals.length ? c.findIndex((ch, i) => rivals.every(r => r[i] !== ch)) : -1; // 略すと同じになる人は、違う所を残す
+  return at > 0 ? c[0] + '…' + c.slice(at, at + 2).join('') : head + '…';
+};
+const ALL = '*';
+const tokensOf = L => {
+  const T = new Map(), color = fam => fam === ALL ? 'cx' : 'c' + L.families.findIndex(f => f.id === fam), names = [...L.eaters.map(p => p.name), ...L.families.map(famName)];
+  for (const p of L.eaters) T.set(p.id, { id: p.id, name: p.name, mark: short(p.name, names), color: color(p.fam) });
+  for (const f of L.families) T.set(f.id, { id: f.id, name: famName(f), mark: short(famName(f), names), color: color(f.id), home: true });
+  T.set(ALL, { id: ALL, name: '全員', mark: '全員', color: 'cx' });
+  return T;
+};
+const face = t => h('span', { class: `ci ${t.color}${t.home ? ' home' : ''}${wide(t.mark) > 3.1 ? ' sm' : ''}`, 'aria-hidden': 'true' }, t.mark);
+// 1個ぶんの札。2人で分けた1個は上下に名前、3人以上は人数。払う組の色で塗り分ける
+const faceOf = (L, T, pick, aim) => {
+  if (!pick.length) return h('span', { class: 'ci no' + (aim ? ' aim' : ''), 'aria-hidden': 'true' });
+  if (eatText(L, pick) === '全員') return face(T.get(ALL));
+  if (pick.length === 1) return face(T.get(pick[0]));
+  if (pick.length === 2) return h('span', { class: 'ci duo', 'aria-hidden': 'true' }, pick.map(id => h('span', { class: T.get(id).color }, T.get(id).mark)));
+  const pays = payersOf(L, pick).map(id => L.families.findIndex(f => f.id === id)), w = 100 / pays.length;
+  return h('span', { class: 'ci', 'aria-hidden': 'true', style: `background:linear-gradient(90deg,${pays.map((n, i) => `var(--p${n}) ${w * i}% ${w * (i + 1)}%`).join(',')})` },
+    pick.length + (pick.some(id => T.get(id).home) ? '組' : '人'));
+};
+const tokenRow = (list, action, pressed) => h('div', { class: 'toks' },
+  list.map(t => h('button', { type: 'button', 'data-k': 't' + t.id, 'data-a': action, 'data-f': t.id, 'aria-label': t.name, 'aria-pressed': pressed && String(pressed(t.id)) }, face(t))));
+
+/* ---- 帳の画面 ---- */
+const byShop = L => { const m = new Map(); for (const it of L.items) (m.get(it.shop) || m.set(it.shop, []).get(it.shop)).push(it); return m; };
+const taxed = (L, it) => (L.extras[it.shop] || []).length > 0;
+const taxWord = (L, it) => L.extras[it.shop].every(x => /税/.test(x.name)) ? '税込み' : '税・割引込み';
+const noPayer = (L, it) => !L.families.some(f => f.id === it.payer);
+const useHomes = L => !L.eaters.length || homes;
+const trayTokens = (L, T) => [...T.values()].filter(t => t.id === ALL || !!t.home === useHomes(L));
+// 画面の並び順で、id の品の次に空きがある品
+const nextItem = (L, P, id, test = it => unitsOf(L, P, it).some(u => !u.length)) => {
+  const all = [...byShop(L).values()].flat(), from = all.findIndex(x => x.id === id);
+  return [...all.slice(from + 1), ...all.slice(0, from + 1)].find(test) ?? null;
+};
+
+const rowView = (L, P, T, it, showPayer) => {
+  const units = unitsOf(L, P, it), aim = mode !== 'item' || at.i !== it.id ? -1 : at.u && !units[at.u - 1]?.length ? at.u - 1 : units.findIndex(u => !u.length), payer = L.families.find(f => f.id === it.payer), name = it.name || '（名前なし）';
+  return h('div', { class: 'rw' + (at.i === it.id ? ' on' : ''), 'data-k': it.id, 'data-left': !payer || units.some(u => !u.length) },
+    h('button', { class: 'nm', 'data-a': 'row', 'data-i': it.id, 'aria-current': mode === 'item' && at.i === it.id && 'true' }, chunk(name),
+      h('small', {}, amt(yen(it.price)), it.qty > 1 && ` × ${it.qty}`, taxed(L, it) && h('span', { class: 'nb' }, amt(`（${taxWord(L, it)} ${yen(sumOf([it]))}）`)), payer && showPayer && [' ', h('span', { class: 'nb' }, `会計は${payer.name}`)]), !payer && h('em', {}, '会計で払った組が未設定')),
+    h('div', { class: 'sl' + (it.qty > 5 ? ' many' : '') }, units.map((u, i) => h('button', { 'data-a': 'slot', 'data-i': it.id, 'data-u': i + 1,
+      'aria-label': `${name} ${i + 1}個目 ${u.length ? eatText(L, u) + (mode === 'item' || isMine(L, P, u) ? '。押すと外す' : '') : '未選択'}` }, faceOf(L, T, u, i === aim)))),
+    h('button', { class: 'de', 'data-a': 'sheet', 'data-i': it.id, 'aria-label': `${name}の内訳・分ける` }));
+};
+
+const bookView = ({ L, P }) => {
+  const C = compute(L, P), T = tokensOf(L), shops = byShop(L);
+  if (!at.on) at = { on: true, i: mode === 'item' ? nextItem(L, P, null)?.id ?? null : null, u: 0, who: null }, bring = mode === 'item';
+  const payers = L.families.map(f => [f.name, sumOf(L.items.filter(x => x.payer === f.id)), L.items.some(x => x.payer === f.id)]).filter(p => p[2]);
+  const gaps = Object.entries(L.paid).map(([shop, paid]) => [shop, sumOf(L.items.filter(x => x.shop === shop)) - paid]).filter(g => g[1]);
+  const state = h('p', { class: 'state', role: 'status', 'data-k': 'state' }, note && note.map(t => h('span', { class: 'nb' }, t)));
+  const undoButton = h('button', { class: 'undo', 'data-a': 'undo', 'data-k': 'undo', disabled: !undo.length }, '元に戻す');
+  const rests = [...shops].map(([shop, items]) => [shop, items.reduce((s, it) => s + unitsOf(L, P, it).filter(u => !u.length).length, 0)]);
+  const tray = C.count > 0 && !C.complete, cur = L.items.find(x => x.id === at.i);
+  if (C.complete !== wasComplete) { wasComplete = C.complete; completeAt = Date.now(); }
+  const subject = mode === 'item' ? cur?.name || (cur && '（名前なし）') : T.get(at.who)?.name;
+  return [
+    h('header', { class: 'head' }, h('div', { class: 'in' },
+      h('h1', {}, chunk(L.title || '（名前なし）')),
+      h('p', {}, h('span', { class: 'nb' }, dateText(L.date)), '　', h('span', { class: 'nb sum' }, '合計 ' + yen(C.total))),
+      payers.length > 0 && h('p', {}, '会計で払った組：', (payers.length === 1 ? payers[0][0] : amt(payers.map(p => `${p[0]} ${yen(p[1])}`).join('、')))),
+      h('div', { class: 'row' }, h('button', { class: 'plain', 'data-a': 'people' }, '人を編集'), !C.complete && !gaps.length && h('button', { class: 'plain', 'data-a': 'copy', 'data-k': 'half' }, '途中の結果をコピー')))),
+    C.count > 0 && h('div', { class: 'tools' }, h('div', { class: 'in' },
+      h('div', { class: 'seg', role: 'group', 'aria-label': '選び方' }, [['item', '品から選ぶ'], ['who', '人から選ぶ']].map(([m, t]) => h('button', { 'data-a': 'mode', 'data-m': m, 'aria-pressed': String(mode === m) }, t))),
+      C.left > 0 ? h('button', { class: 'next', 'data-a': 'next', 'data-k': 'next', 'aria-label': `あと${C.left}個。次の未選択へ` }, `あと${C.left}個`) : h('p', { 'data-k': 'fin' }, '全部選びました'))),
+    h('main', {}, h('div', { class: 'in' },
+      !kept && h('p', { class: 'warn', 'data-k': 'kept' }, h('span', {}, 'この画面を閉じると、選んだ内容は消えます。途中でやめるときは、閉じる前に「途中の結果をコピー」を押してください。')),
+      gaps.map(([shop, gap]) => h('div', { class: 'warn', 'data-k': 'gap:' + shop }, h('span', {}, amt(`${shop}：品目の合計が、支払額より ${yen(Math.abs(gap))} ${gap > 0 ? '多い' : '少ない'}です。この画面は使わず、Claudeに伝えてください。`)))),
+      [...shops].map(([shop, items], n) => h('section', { class: 'shop', 'data-k': 's:' + shop },
+        h('header', {}, h('h2', {}, chunk(shop || '店名なし')), h('span', {}, rests[n][1] ? `あと${rests[n][1]}個・` : '', yen(sumOf(items)))),
+        items.map(it => rowView(L, P, T, it, payers.length > 1)))),
+      tray && h('details', { class: 'rest', 'data-k': 'rest', open: restOpen }, h('summary', {}, '残りを全員で割る'),
+        rests.filter(r => r[1]).map(([shop, n]) => h('button', { 'data-k': 'r:' + shop, 'data-a': 'askRest', 'data-s': shop }, `${shop || '店名なし'}の残り${n}個`))))),
+    h('footer', { class: 'bar' }, h('div', { class: 'in' },
+      tray && h('div', { class: 'ask', 'data-k': 'ask' },
+        h('div', {}, !note && h('p', { 'data-k': 'q' }, subject ? [h('span', { class: 'cut' }, subject), h('span', {}, mode === 'item' ? 'を食べた人は？' : 'が食べた品は？')] : h('span', {}, mode === 'item' ? '品を選ぶ' : useHomes(L) ? '食べた組を選ぶ' : '食べた人を選ぶ')), state),
+        undoButton, L.eaters.length > 0 && h('button', { 'data-a': 'homes', 'data-k': 'homes' }, homes ? '人で選ぶ' : '組で選ぶ')),
+      tray && h('div', { 'data-k': 'tray', role: 'group', 'aria-label': '食べた人' }, tokenRow(trayTokens(L, T), 'token', mode === 'who' && (f => f === at.who))),
+      h('ul', { class: 'owe' + (L.families.length > 4 ? ' many' : ''), 'data-k': 'owe', 'aria-label': C.complete ? '組ごとの負担額' : '組ごとの負担額（ここまで）' }, L.families.map((f, i) => h('li', {}, h('span', {}, h('i', { class: 'c' + i }), h('span', { class: 'cut' }, f.name)), h('b', {}, yen(C.owe[i]))))),
+      !tray && C.count > 0 && h('div', { class: 'pay', 'data-k': 'pay', 'aria-live': 'polite' }, C.complete ? payLines(L, C).map(t => h('p', {}, t)) : h('p', {}, `あと${C.left}個`)),
+      !tray && h('div', { class: 'acts', 'data-k': 'acts' }, undoButton,
+        C.complete && !gaps.length && h('button', { class: 'main', 'data-a': 'copy', 'data-k': 'copy' }, '結果をコピー')),
+      !tray && state)),
+  ];
+};
+
+/* ---- 品を開いた画面：内訳を見る・1個を何人かで分ける ---- */
+const share = (price, n) => price % n ? `約${yen(Math.round(price / n))}` : yen(price / n);
+const sheetParts = ({ L, P }, it) => {
+  const T = tokensOf(L), units = unitsOf(L, P, it), u = Math.min(form.u, it.qty), pick = units[u - 1], pays = payersOf(L, pick), all = L.families.map(f => f.id);
+  return h('div', { class: 'sheet' },
+    h('h2', { id: 'dlg-title' }, chunk(it.name || '（名前なし）')),
+    h('p', { class: 'note' }, amt(`${yen(it.price)}${it.qty > 1 ? ` × ${it.qty} ＝ ${yen(it.price * it.qty)}` : ''}${taxed(L, it) ? `（${taxWord(L, it)} ${yen(sumOf([it]))}）` : ''}　`), h('span', { class: 'nb' }, `会計で払った組：${L.families.find(f => f.id === it.payer)?.name ?? '未設定'}`)),
+    it.qty > 1 && h('div', { role: 'group', 'aria-label': '何個目か' }, units.map((p, i) => h('button', { type: 'button', class: 'un', 'data-a': 'unit', 'data-u': i + 1, 'aria-pressed': String(u === i + 1) }, h('span', {}, `${i + 1}個目`), faceOf(L, T, p),
+      h('span', {}, p.length ? chunk(eatText(L, p)) : '未選択', p.length > 0 && h('small', {}, chunk(`払う組：${payText(L, p)}`)))))),
+    h('h3', {}, it.qty > 1 ? `${u}個目を食べた人` : '食べた人'),
+    h('p', { class: 'note' }, ['何人でも選べます。', '1個を組の数で', '等分します。'].map(t => h('span', { class: 'nb' }, t))),
+    tokenRow([...T.values()].filter(t => !t.home || t.id === ALL), 'share', f => f === ALL ? all.every(x => pick.includes(x)) : pick.includes(f)),
+    h('h3', {}, '人を決めず、組で選ぶ'),
+    tokenRow([...T.values()].filter(t => t.home), 'share', f => pick.includes(f)),
+    h('p', { class: 'res', role: 'status' }, pick.length ? ['払う組：', h('b', {}, chunk(payText(L, pick))), pays.length > 1 && h('span', { class: 'nb' }, amt(`1組 ${share(it.amounts[u - 1], pays.length)}`))] : '未選択'),
+    h('div', { class: 'foot' }, h('button', { type: 'button', class: 'main', 'data-a': 'close' }, '閉じる'),
+      it.qty > 1 && pick.length > 0 && h('button', { type: 'button', 'data-a': 'spread', 'data-k': 'spread' }, `${it.qty}個ともこの選び方にする`),
+      units.some(p => p.length) && h('button', { type: 'button', 'data-a': 'empty', 'data-k': 'empty' }, 'この品を空にする')));
+};
+const drawSheet = () => {
+  if (form?.kind !== 'sheet') return;
+  const b = open_(), it = b.L.items.find(x => x.id === form.item);
+  if (!it) dlg.close(); else morph(dlg.firstElementChild, sheetParts(b, it));
+};
+const openSheet = (b, it, u) => {
+  const free = unitsOf(b.L, b.P, it).findIndex(p => !p.length);
+  form = { kind: 'sheet', item: it.id, u: u || Math.max(free, 0) + 1 };
+  show(sheetParts(b, it));
+};
+
+const render = () => {
+  morph($('#app'), h('div', { id: 'app' }, bookView(open_())));
+  drawSheet();
+  if (bring) { bring = false; if (at.i) reveal(at.i); }
+};
+
+/* ---- 入力の画面（追加・編集・コピー） ---- */
+const dlg = $('#dlg');
+// 人の名簿の1行
+const personRow = (p, fams) => h('div', { class: 'person', 'data-p': p.id },
+  h('input', { id: 'n-' + p.id, value: p.name, autocomplete: 'off', 'aria-label': '人の名前', placeholder: '名前' }),
+  h('select', { id: 'h-' + p.id, 'aria-label': `${p.name || '新しい人'}の組` }, !fams.some(f => f.id === p.fam) && p.fam !== '*' && h('option', { value: '', selected: true }, '組を選ぶ'),
+    fams.map(f => h('option', { value: f.id, selected: p.fam === f.id }, f.name)), h('option', { value: '*', selected: p.fam === '*' }, '全部の組')),
+  h('button', { type: 'button', 'data-a': 'drop', 'data-p': p.id, 'aria-label': `${p.name || '新しい人'}を削除` }, '削除'));
+const readPeople = () => [...dlg.querySelectorAll('.person')].map(r => ({ id: r.dataset.p, name: r.querySelector('input').value.trim(), fam: r.querySelector('select').value }));
+const peopleBox = (people, fams) => h('fieldset', {}, h('legend', {}, '食べる人'), h('p', { class: 'note' }, 'お金をもらわない人は「全部の組」にします（均等に割ります）。'),
+  h('div', { id: 'people' }, people.map(p => personRow(p, fams))), h('button', { type: 'button', class: 'more', 'data-a': 'person' }, '人を足す'));
+const peopleProblem = rows => rows.some(p => !p.fam) ? '組が決まっていない人がいます。' : new Set(rows.map(p => p.name)).size < rows.length ? '同じ名前の人がいます。' : '';
+const show = (...kids) => { dlg.replaceChildren(...kids); if (!dlg.open) dlg.showModal(); if (!dlg.querySelector('form,textarea')) { const t = $('#dlg-title'); t.tabIndex = -1; t.focus(); } dlg.scrollTop = 0; };
+const foot = (main, ...more) => h('div', { class: 'foot' }, h('button', { class: 'main', type: 'submit' }, main), h('button', { type: 'button', 'data-a': 'close' }, 'やめる'), more);
+
+const openPeople = b => {
+  form = { kind: 'people' };
+  show(h('h2', { id: 'dlg-title' }, '人を編集'), h('form', { novalidate: true }, peopleBox(b.L.people, b.L.families), h('p', { class: 'err', role: 'alert' }), foot('保存する')));
+};
+// 続きの画面を開いた端末に、同じ帳の別の選択が残っていたら、黙って決めずに選んでもらう
+const askRival = () => {
+  const left = o => { const L = clean({ ...BOOK, people: o.people }); return compute(L, o.picks).left; }, now = S;
+  form = { kind: 'rival', saved: rival, given: now };
+  show(h('h2', { id: 'dlg-title' }, 'どちらの続きから始めますか'), h('p', {}, 'この端末に、同じ帳の別の選択が残っています。'),
+    h('div', { class: 'foot', style: 'margin-top:16px' }, h('button', { type: 'button', class: 'main', 'data-a': 'pickGiven' }, `渡された結果（あと${left(now)}個）`), h('button', { type: 'button', 'data-a': 'pickSaved' }, `この端末の選択（あと${left(rival)}個）`)));
+};
+const settleRival = o => { S = { people: o.people, picks: o.picks }; rival = null; at = {}; save(); dlg.close(); render(); };
+const inUse = (b, p) => { const n = usedCount(b.L, b.P, p.id); return n ? `「${p.name}」は${n}個で選ばれているので削除できません。先に品目の選択を外してください。` : ''; };
+const savePeople = () => {
+  const b = open_();
+  const rows = readPeople().filter(p => p.name || b.L.people.some(x => x.id === p.id));
+  if (rows.some(p => !p.name)) return '名前が空の人がいます。';
+  const problem = peopleProblem(rows);
+  if (problem) return problem;
+  for (const p of b.L.people) if (!rows.some(x => x.id === p.id)) { const why = inUse(b, p); if (why) return why; }
+  dlg.close();
+  if (!same(rows, b.L.people)) { act({ people: rows }); say('人の名簿を変更しました'); }
+};
+const openText = text => {
+  form = null;
+  show(h('h2', { id: 'dlg-title' }, '自動でコピーできませんでした'), h('p', {}, '下の文章を選んでコピーしてください。'), h('textarea', { readonly: true, id: 'f-text', 'aria-label': '精算の結果' }, text),
+    h('div', { class: 'foot', style: 'margin-top:12px' }, h('button', { type: 'button', 'data-a': 'close' }, '閉じる')));
+  $('#f-text').focus(); $('#f-text').select();
+};
+/* ---- 操作 ---- */
+const actions = {
+  pickGiven: () => settleRival(form.given),
+  pickSaved: () => settleRival(form.saved),
+  people: (d, b) => openPeople(b),
+  person: (d, b) => {
+    const rows = readPeople(), p = { id: newId('p'), name: '', fam: rows[rows.length - 1]?.fam || 'f0' };
+    $('#people').append(personRow(p, b.L.families));
+    $('#n-' + p.id).focus();
+  },
+  drop: (d, b) => {
+    const p = b.L.people.find(x => x.id === d.p), why = p ? inUse(b, p) : '';
+    dlg.querySelector('.err').textContent = why;
+    if (why) dlg.querySelector('.err').scrollIntoView({ block: 'nearest' }); else dlg.querySelector(`.person[data-p="${CSS.escape(d.p)}"]`).remove();
+  },
+  close: () => dlg.close(),
+  /* 選ぶ操作 */
+  mode: (d, b) => {
+    mode = d.m;
+    try { localStorage.setItem('warikan-cho-mode', mode); } catch (e) { /* 覚えられない環境でも、この場では使える */ }
+    at = { ...at, i: mode === 'item' ? nextItem(b.L, b.P, null)?.id ?? null : null, u: 0 };
+    bring = true;
+    render();
+  },
+  homes: () => { homes = !homes; at = { ...at, who: null }; render(); },
+  token: (d, b) => {
+    if (mode === 'who') { at = { ...at, who: d.f }; render(); return; }
+    const it = b.L.items.find(x => x.id === at.i);
+    if (!it) { say('先に品を選んでください'); return; }
+    const units = unitsOf(b.L, b.P, it), free = at.u && !units[at.u - 1]?.length ? at.u : units.findIndex(u => !u.length) + 1;
+    if (!free) { say('空きがありません。', '名前を押すと外れます'); return; }
+    at = { ...at, u: 0 };
+    setUnits(b, it, [free], idsOf(b.L, d.f));
+    const now = open_();
+    if (unitsOf(now.L, now.P, it).every(u => u.length)) { // この品が埋まったら次の品へ
+      const to = nextItem(now.L, now.P, it.id);
+      at = { ...at, i: to?.id ?? null };
+      bring = true;
+      render();
+    }
+  },
+  row: (d, b) => {
+    if (mode === 'item') { at = { ...at, i: d.i, u: 0 }; render(); return; }
+    const it = b.L.items.find(x => x.id === d.i), free = unitsOf(b.L, b.P, it).findIndex(u => !u.length) + 1;
+    place(b, it, free);
+  },
+  slot: (d, b) => {
+    const it = b.L.items.find(x => x.id === d.i), u = Number(d.u), units = unitsOf(b.L, b.P, it), pick = units[u - 1];
+    if (mode === 'item') {
+      at = { ...at, i: it.id, u };
+      if (pick.length) setUnits(b, it, [u], []); else render();
+    } else if (!pick.length) place(b, it, u);
+    else if (isMine(b.L, b.P, pick)) setUnits(b, it, [u], []);
+    else if (pick.includes(at.who)) say('分けた1個です。', '右の「>」で直せます');
+    else place(b, it, units.findIndex(x => !x.length) + 1); // 他の人の札は外さず、空きに入れる
+  },
+  next: (d, b) => {
+    const open = it => unitsOf(b.L, b.P, it).some(u => !u.length), cur = b.L.items.find(x => x.id === at.i);
+    if (mode === 'item' && cur && open(cur) && !inSight(cur.id)) { reveal(cur.id); return; } // 見えない所で選択中なら、まずそこへ戻る
+    const to = nextItem(b.L, b.P, at.i, it => noPayer(b.L, it) || unitsOf(b.L, b.P, it).some(u => !u.length));
+    if (!to) return;
+    at = { ...at, i: to.id, u: 0 };
+    bring = true;
+    render();
+  },
+  sheet: (d, b) => openSheet(b, b.L.items.find(x => x.id === d.i)),
+  unit: d => { form.u = Number(d.u); drawSheet(); },
+  share: (d, b) => {
+    const it = b.L.items.find(x => x.id === form.item), u = Math.min(form.u, it.qty), on = pickOf(b.L, b.P, it, u), ids = b.L.families.map(f => f.id);
+    const p = b.L.eaters.find(x => x.id === d.f), known = [...ids, ...b.L.eaters.map(x => x.id)];
+    setUnits(b, it, [u], d.f === ALL ? (ids.every(x => on.includes(x)) ? [] : ids) : known.filter(x => x === d.f ? !on.includes(x) : on.includes(x)
+      && !(p && x === p.fam) && !(!p && b.L.eaters.find(y => y.id === x)?.fam === d.f))); // 「人」と「組だけ」は、あとから押したほうを残す
+  },
+  spread: (d, b) => { const it = b.L.items.find(x => x.id === form.item); setUnits(b, it, unitsOf(b.L, b.P, it).map((_, i) => i + 1), pickOf(b.L, b.P, it, Math.min(form.u, it.qty))); },
+  empty: (d, b) => { const it = b.L.items.find(x => x.id === form.item); setUnits(b, it, unitsOf(b.L, b.P, it).map((_, i) => i + 1), []); },
+  askRest: d => {
+    form = null;
+    show(h('h2', { id: 'dlg-title' }, chunk(`${d.s || '店名なし'}の残りを全員で割りますか`)), h('p', {}, '未選択の品を、全部の組で等分します。選び終えた品は変わりません。'),
+      h('div', { class: 'foot', style: 'margin-top:16px' }, h('button', { type: 'button', class: 'main', 'data-a': 'rest', 'data-s': d.s }, '全員で割る'), h('button', { type: 'button', 'data-a': 'close' }, 'やめる')));
+  },
+  rest: (d, b) => {
+    const patch = {};
+    dlg.close();
+    for (const it of b.L.items) if (it.shop === d.s) unitsOf(b.L, b.P, it).forEach((u, i) => { if (!u.length) patch[`${it.id}_${i + 1}`] = b.L.families.map(f => f.id); });
+    if (Object.keys(patch).length) { setPicks(patch); say(`${Object.keys(patch).length}個を全員で割りました`); }
+  },
+  undo: () => { if (undo.length) { S = undo.pop(); save(); say('1つ前に戻しました'); } },
+  copy: (d, b) => {
+    const text = resultText(b.L, b.P, compute(b.L, b.P));
+    try { navigator.clipboard.writeText(text).then(() => say('結果をコピーしました'), () => openText(text)); } catch (e) { openText(text); }
+  },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (!t || t.disabled) return;
+  // 最後の1個を続けて2回押したとき、入れ替わって出たボタンを押してしまわないようにする
+  if (['copy', 'undo'].includes(t.dataset.a) && wasComplete && Date.now() - completeAt < 500) return;
+  actions[t.dataset.a](t.dataset, open_());
+});
+dlg.addEventListener('submit', e => {
+  e.preventDefault();
+  const err = dlg.querySelector('.err');
+  err.textContent = '';
+  const problem = savePeople();
+  if (problem) err.textContent = problem;
+});
+dlg.addEventListener('cancel', e => { if (rival) e.preventDefault(); });
+dlg.addEventListener('close', () => { form = null; if (rival) askRival(); });
+document.addEventListener('toggle', e => { if (e.target.matches?.('.rest')) { restOpen = e.target.open; if (restOpen) e.target.scrollIntoView({ block: 'nearest' }); } }, true);
+
+render();
+if (rival) askRival();
+}
+</script>
+</body>
+</html>
